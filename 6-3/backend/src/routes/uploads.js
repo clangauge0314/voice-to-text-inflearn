@@ -1,0 +1,36 @@
+import { Router } from 'express'
+import { uploadAudio } from '../middleware/upload.js'
+import Upload from '../models/Upload.js'
+import { uploadBuffer } from '../utils/cloudinaryUpload.js'
+import { toUploadResponse } from '../utils/serializers.js'
+
+const router = Router()
+
+router.post('/audio', uploadAudio.single('file'), async (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({ error: '파일을 선택해주세요.' })
+    }
+
+    const result = await uploadBuffer(req.file.buffer, {
+      public_id: `${Date.now()}-${req.file.originalname.replace(/\.[^.]+$/, '')}`,
+    })
+
+    const record = await Upload.create({
+      originalName: req.file.originalname,
+      cloudinaryUrl: result.secure_url,
+      publicId: result.public_id,
+      duration: result.duration ?? null,
+      format: result.format,
+      bytes: result.bytes,
+      status: 'uploaded',
+    })
+
+    res.status(201).json(toUploadResponse(record))
+  } catch (err) {
+    console.error(err)
+    res.status(500).json({ error: '파일 업로드에 실패했습니다.' })
+  }
+})
+
+export default router
