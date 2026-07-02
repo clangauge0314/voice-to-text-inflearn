@@ -1,0 +1,68 @@
+import { motion } from 'framer-motion'
+import { SIDEBAR_WIDTH, useSidebarStore } from '../../stores/sidebarStore'
+import SidebarHeader from './SidebarHeader'
+import SidebarLoginButton from './SidebarLoginButton'
+import SidebarMemoList from './SidebarMemoList'
+import SidebarPageNav from './SidebarPageNav'
+
+const springTransition = { type: 'spring' as const, damping: 28, stiffness: 320 }
+
+interface SidebarContentProps {
+  onClose: () => void
+}
+
+const SidebarContent = ({ onClose }: SidebarContentProps) => {
+  return (
+    <div className="flex h-full w-72 flex-col bg-white">
+      <SidebarHeader onClose={onClose} />
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+        <SidebarPageNav />
+        <SidebarMemoList />
+      </div>
+      <SidebarLoginButton />
+    </div>
+  )
+}
+
+const LeftSidebar = () => {
+  const isOpen = useSidebarStore((state) => state.isOpen)
+  const close = useSidebarStore((state) => state.close)
+
+  return (
+    <>
+      <motion.div
+        className="fixed inset-0 z-40 bg-black/20 md:hidden"
+        initial={false}
+        animate={{
+          opacity: isOpen ? 1 : 0,
+          pointerEvents: isOpen ? 'auto' : 'none',
+        }}
+        transition={springTransition}
+        onClick={close}
+        aria-hidden="true"
+      />
+
+      <motion.aside
+        className="relative hidden h-screen shrink-0 overflow-hidden border-r border-black/20 md:flex"
+        initial={false}
+        animate={{ width: isOpen ? SIDEBAR_WIDTH : 0 }}
+        transition={springTransition}
+        aria-hidden={!isOpen}
+      >
+        <SidebarContent onClose={close} />
+      </motion.aside>
+
+      <motion.aside
+        className="fixed inset-y-0 left-0 z-50 w-72 md:hidden"
+        initial={false}
+        animate={{ x: isOpen ? 0 : '-100%' }}
+        transition={springTransition}
+        aria-hidden={!isOpen}
+      >
+        <SidebarContent onClose={close} />
+      </motion.aside>
+    </>
+  )
+}
+
+export default LeftSidebar
