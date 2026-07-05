@@ -1,0 +1,105 @@
+import { AnimatePresence, motion } from 'framer-motion'
+import { ChevronDown, Loader2 } from 'lucide-react'
+import { useWordNoteDraft } from '../../../hooks/useWordNoteDraft'
+import type { WordNoteEditorRenderProps } from './types'
+import { formatWordTimeRange } from './utils'
+import WordNoteMemoField from './WordNoteMemoField'
+
+const WordNoteEditor = ({
+  memoId,
+  wordIndex,
+  word,
+  speakerLabel,
+  isOpen,
+  isHighlighted,
+  isActive,
+  onToggle,
+  editorRef,
+}: WordNoteEditorRenderProps) => {
+  const note = word.note?.trim()
+  const hasNote = Boolean(note)
+  const timeRange = formatWordTimeRange(word)
+  const { draft, isSaving, handleChange, handleBlur } = useWordNoteDraft(
+    memoId,
+    wordIndex,
+    word.note,
+  )
+
+  const cardClassName = [
+    'rounded-md border px-3 py-2 transition-colors',
+    isHighlighted
+      ? 'border-black/50 bg-white ring-2 ring-black/15'
+      : isActive
+        ? 'border-black/35 bg-black/[0.06] ring-1 ring-black/10'
+        : hasNote
+          ? 'border-amber-500/35 bg-white'
+          : 'border-black/15 bg-white',
+  ]
+    .filter(Boolean)
+    .join(' ')
+
+  return (
+    <article ref={editorRef} className={cardClassName}>
+      <button
+        type="button"
+        className="flex w-full items-start gap-2 text-left"
+        onClick={onToggle}
+        aria-expanded={isOpen}
+      >
+        <ChevronDown
+          size={16}
+          className={`mt-0.5 shrink-0 text-black/50 transition-transform ${isOpen ? 'rotate-180' : ''}`}
+          aria-hidden
+        />
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="text-sm font-semibold text-black">{word.word}</span>
+            {hasNote && !isOpen ? (
+              <>
+                <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-medium text-amber-800">
+                  메모
+                </span>
+                <span className="line-clamp-2 text-xs text-black/50">{note}</span>
+              </>
+            ) : null}
+            {isSaving ? (
+              <span className="inline-flex items-center gap-1 text-xs text-black/50">
+                <Loader2 size={12} className="animate-spin" aria-hidden />
+                저장 중
+              </span>
+            ) : null}
+          </div>
+          <p className="mt-1 text-[11px] text-black/50">
+            #{wordIndex + 1}
+            {speakerLabel ? ` · ${speakerLabel}` : ''}
+            {timeRange ? ` · ${timeRange}` : ''}
+          </p>
+        </div>
+      </button>
+
+      <AnimatePresence initial={false}>
+        {isOpen ? (
+          <motion.div
+            key="editor-body"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="overflow-hidden"
+          >
+            <div className="pt-3">
+              <WordNoteMemoField
+                value={draft}
+                isSaving={isSaving}
+                onChange={handleChange}
+                onBlur={handleBlur}
+              />
+            </div>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
+    </article>
+  )
+}
+
+export default WordNoteEditor

@@ -1,0 +1,27 @@
+import { motion } from 'framer-motion'
+import { PanelRightOpen } from 'lucide-react'
+import { useRightSidebarStore } from '../../stores/rightSidebarStore'
+
+const RightSidebarToggle = () => {
+  const isOpen = useRightSidebarStore((state) => state.isOpen)
+  const open = useRightSidebarStore((state) => state.open)
+
+  if (isOpen) return null
+
+  return (
+    <motion.button
+      type="button"
+      className="fixed right-0 top-1/2 z-40 flex h-10 w-8 -translate-y-1/2 items-center justify-center rounded-l-md border border-r-0 border-black/20 bg-white text-black transition-colors hover:border-black hover:bg-black hover:text-white"
+      initial={{ opacity: 0, x: 8 }}
+      animate={{ opacity: 1, x: 0 }}
+      whileHover={{ scale: 1.05 }}
+      whileTap={{ scale: 0.95 }}
+      onClick={open}
+      aria-label="오른쪽 사이드바 열기"
+    >
+      <PanelRightOpen size={16} strokeWidth={2} />
+    </motion.button>
+  )
+}
+
+export default RightSidebarToggle
